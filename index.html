@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eight Engineering USA — Industrial Parts Search</title>
+<style>
+:root {
+  --navy:#0d2440;
+  --navy-2:#153a62;
+  --blue:#1f6fae;
+  --cyan:#44a8d8;
+  --orange:#f39a2e;
+  --bg:#f4f7fb;
+  --white:#fff;
+  --text:#1a2634;
+  --muted:#687889;
+  --line:#dce4ed;
+  --green:#1e9b62;
+  --red:#cb4e4e;
+  --shadow:0 14px 36px rgba(22,48,78,.12);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--text)}
+button,input,select,textarea{font:inherit}
+.topbar{background:var(--navy);color:#d9e7f5;padding:9px 0;font-size:13px}
+.container{width:min(1180px,calc(100% - 32px));margin:auto}
+.topbar .container,.header .container{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.header{background:white;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.header-inner{padding:16px 0}
+.logo{height:58px;max-width:260px;object-fit:contain}
+.nav{display:flex;gap:24px;color:#425366;font-size:14px}
+.actions{display:flex;gap:10px;align-items:center}
+.icon-btn{border:1px solid var(--line);background:white;padding:10px 13px;border-radius:10px;cursor:pointer}
+.cart-count{display:inline-grid;place-items:center;background:var(--orange);color:white;width:21px;height:21px;border-radius:999px;font-size:11px;font-weight:700}
+.hero{background:linear-gradient(135deg,var(--navy),var(--navy-2));color:white;padding:54px 0 66px}
+.hero h1{font-size:44px;line-height:1.08;margin:0 0 14px;max-width:760px}
+.hero p{color:#c7d7e8;font-size:18px;max-width:720px}
+.search-box{display:flex;background:white;border-radius:14px;padding:8px;margin-top:28px;max-width:860px;box-shadow:var(--shadow)}
+.search-box input{flex:1;border:0;outline:0;padding:15px 16px;font-size:17px}
+.primary{border:0;background:var(--orange);color:white;border-radius:10px;padding:14px 22px;font-weight:700;cursor:pointer}
+.secondary{border:1px solid var(--blue);background:white;color:var(--blue);border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer}
+.trust-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:-28px}
+.trust-card{background:white;padding:18px;border-radius:14px;box-shadow:var(--shadow);font-size:14px}
+.trust-card strong{display:block;color:var(--navy);margin-bottom:3px}
+.main{padding:38px 0 70px}
+.breadcrumb{font-size:13px;color:var(--muted);margin-bottom:18px}
+.result-head{display:flex;justify-content:space-between;gap:20px;align-items:end;margin-bottom:18px}
+.result-head h2{margin:0;font-size:28px}
+.result-head p{margin:5px 0 0;color:var(--muted)}
+.product-shell{display:grid;grid-template-columns:280px 1fr;gap:22px}
+.product-summary,.offers{background:white;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.product-summary{padding:22px;height:max-content}
+.product-visual{height:190px;border-radius:14px;background:linear-gradient(145deg,#eef3f8,#dce7f1);display:grid;place-items:center;margin-bottom:18px;position:relative;overflow:hidden}
+.part-drawing{width:115px;height:135px;border-radius:8px;background:#353f4a;border:8px solid #4e5b67;box-shadow:0 10px 20px rgba(0,0,0,.18);position:relative}
+.part-drawing:before,.part-drawing:after{content:"";position:absolute;left:18px;right:18px;height:13px;background:#8fa0ae;border-radius:2px}
+.part-drawing:before{top:22px} .part-drawing:after{top:50px}
+.product-summary h3{margin:0 0 4px;font-size:21px}
+.pn{font-family:ui-monospace,monospace;color:var(--blue);font-weight:800}
+.specs{margin:18px 0 0;padding:0;list-style:none}
+.specs li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.specs span{color:var(--muted)}
+.offers{overflow:hidden}
+.offer-title{padding:20px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
+.offer{display:grid;grid-template-columns:1.2fr .8fr .7fr .8fr 150px;gap:14px;align-items:center;padding:20px 22px;border-bottom:1px solid var(--line)}
+.offer:last-child{border-bottom:0}
+.condition{display:inline-flex;padding:5px 9px;border-radius:999px;font-size:12px;font-weight:800}
+.new{background:#e6f7ef;color:var(--green)} .surplus{background:#e8f2fb;color:var(--blue)} .refurb{background:#fff2df;color:#a9650f}
+.price{font-size:22px;font-weight:800;color:var(--navy)}
+.small{font-size:12px;color:var(--muted)}
+.qty{width:65px;border:1px solid var(--line);border-radius:8px;padding:10px}
+.add{border:0;background:var(--blue);color:white;padding:11px 14px;border-radius:9px;font-weight:700;cursor:pointer;width:100%}
+.hidden{display:none!important}
+.empty{padding:46px;text-align:center;background:white;border-radius:16px;border:1px solid var(--line)}
+.cart-panel{position:fixed;right:-430px;top:0;width:min(420px,100%);height:100vh;background:white;z-index:30;box-shadow:-15px 0 45px rgba(0,0,0,.18);transition:.25s;padding:24px;overflow:auto}
+.cart-panel.open{right:0}
+.overlay{position:fixed;inset:0;background:rgba(8,19,32,.5);z-index:20;display:none}
+.overlay.show{display:block}
+.cart-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:14px}
+.close{border:0;background:none;font-size:25px;cursor:pointer}
+.cart-item{padding:16px 0;border-bottom:1px solid var(--line)}
+.cart-item strong{display:block}
+.cart-total{display:flex;justify-content:space-between;font-size:20px;font-weight:800;margin:22px 0}
+.checkout-form{display:grid;gap:12px}
+.checkout-form input,.checkout-form textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:12px}
+.success{background:#eaf8f1;color:#166b46;border:1px solid #b9e5cf;border-radius:10px;padding:14px;margin-top:14px}
+footer{background:var(--navy);color:#c5d4e3;padding:35px 0}
+@media(max-width:900px){
+ .nav{display:none} .trust-row{grid-template-columns:repeat(2,1fr)} .product-shell{grid-template-columns:1fr}
+ .offer{grid-template-columns:1fr 1fr} .offer .add-wrap{grid-column:1/-1}
+}
+@media(max-width:600px){
+ .hero h1{font-size:34px} .search-box{flex-direction:column} .trust-row{grid-template-columns:1fr}
+ .offer{grid-template-columns:1fr} .topbar .container{display:block} .header-inner{padding:10px 0}
+ .logo{height:46px}
+}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="container"><span>Industrial automation parts • New, surplus and refurbished</span><span>Houston, TX • sales@eightengineering.us • +1 (713) 555-0188</span></div></div>
+<header class="header">
+  <div class="container header-inner">
+    <img class="logo" src="data:image/webp;base64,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" alt="Eight Engineering logo">
+    <nav class="nav"><a href="#">Products</a><a href="#">Manufacturers</a><a href="#">Warranty</a><a href="#">Returns</a><a href="#">Contact</a></nav>
+    <div class="actions"><button class="icon-btn">Sign in</button><button class="icon-btn" id="cartBtn">Cart <span class="cart-count" id="cartCount">0</span></button></div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container">
+    <h1>Find industrial parts by manufacturer part number</h1>
+    <p>Search verified inventory from multiple U.S. warehouse partners. Compare condition, availability, price and dispatch time.</p>
+    <div class="search-box">
+      <input id="searchInput" value="1756-L83E" placeholder="Enter part number, e.g. 1756-L83E">
+      <button class="primary" id="searchBtn">Search inventory</button>
+    </div>
+  </div>
+</section>
+
+<div class="container trust-row">
+  <div class="trust-card"><strong>Multiple offers</strong>Compare inventory from partner warehouses</div>
+  <div class="trust-card"><strong>Company warranty</strong>Warranty and RMA handled by us</div>
+  <div class="trust-card"><strong>Invoice payment</strong>Pay securely through your bank</div>
+  <div class="trust-card"><strong>Direct shipping</strong>Fast fulfillment from U.S. inventory</div>
+</div>
+
+<main class="main container">
+  <div class="breadcrumb">Home / Search / <span id="crumb">1756-L83E</span></div>
+  <div id="results">
+    <div class="result-head">
+      <div><h2>Search result for “<span id="queryLabel">1756-L83E</span>”</h2><p>1 matching product • 3 offers available</p></div>
+      <select><option>Sort: Recommended</option><option>Lowest price</option><option>Fastest dispatch</option></select>
+    </div>
+    <div class="product-shell">
+      <aside class="product-summary">
+        <div class="product-visual"><div class="part-drawing"></div></div>
+        <div class="small">Allen-Bradley</div>
+        <h3>ControlLogix 5580 Controller</h3>
+        <div class="pn">1756-L83E</div>
+        <ul class="specs">
+          <li><span>Category</span><b>PLC Controller</b></li>
+          <li><span>Series</span><b>ControlLogix 5580</b></li>
+          <li><span>Availability</span><b style="color:var(--green)">In stock</b></li>
+          <li><span>Warranty</span><b>Up to 12 months</b></li>
+        </ul>
+      </aside>
+
+      <section class="offers">
+        <div class="offer-title"><strong>Available offers</strong><span class="small">Supplier identities are confidential</span></div>
+        <div class="offer" data-name="Allen-Bradley 1756-L83E — New" data-price="4450">
+          <div><span class="condition new">NEW</span><div class="small" style="margin-top:7px">Factory sealed • 12-month warranty</div></div>
+          <div><strong>2 in stock</strong><div class="small">Updated 8 hours ago</div></div>
+          <div><strong>1–2 days</strong><div class="small">Dispatch time</div></div>
+          <div><div class="price">$4,450</div><div class="small">Shipping calculated later</div></div>
+          <div class="add-wrap"><input class="qty" type="number" min="1" max="2" value="1"><button class="add">Add to order</button></div>
+        </div>
+        <div class="offer" data-name="Allen-Bradley 1756-L83E — New Surplus" data-price="3980">
+          <div><span class="condition surplus">NEW SURPLUS</span><div class="small" style="margin-top:7px">Unused stock • 12-month warranty</div></div>
+          <div><strong>1 in stock</strong><div class="small">Updated 14 hours ago</div></div>
+          <div><strong>1–2 days</strong><div class="small">Dispatch time</div></div>
+          <div><div class="price">$3,980</div><div class="small">Shipping calculated later</div></div>
+          <div class="add-wrap"><input class="qty" type="number" min="1" max="1" value="1"><button class="add">Add to order</button></div>
+        </div>
+        <div class="offer" data-name="Allen-Bradley 1756-L83E — Refurbished" data-price="2850">
+          <div><span class="condition refurb">REFURBISHED</span><div class="small" style="margin-top:7px">Tested • 6-month warranty</div></div>
+          <div><strong>3 in stock</strong><div class="small">Updated 19 hours ago</div></div>
+          <div><strong>2–3 days</strong><div class="small">Dispatch time</div></div>
+          <div><div class="price">$2,850</div><div class="small">Shipping calculated later</div></div>
+          <div class="add-wrap"><input class="qty" type="number" min="1" max="3" value="1"><button class="add">Add to order</button></div>
+        </div>
+      </section>
+    </div>
+  </div>
+  <div id="noResults" class="empty hidden">
+    <h2>No exact match found</h2>
+    <p>Check the manufacturer part number or contact our sales team for assistance.</p>
+    <button class="secondary">Contact sales</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay"></div>
+<aside class="cart-panel" id="cartPanel">
+  <div class="cart-head"><div><div class="small">ORDER REQUEST</div><h2 style="margin:2px 0">Your order</h2></div><button class="close" id="closeCart">×</button></div>
+  <div id="cartItems"><p class="small">No items added yet.</p></div>
+  <div class="cart-total"><span>Subtotal</span><span id="total">$0</span></div>
+  <div class="small" style="margin-bottom:16px">Final shipping and applicable sales tax will be confirmed on the invoice.</div>
+  <form class="checkout-form" id="checkoutForm">
+    <input required placeholder="Company name">
+    <input required placeholder="Contact person">
+    <input required type="email" placeholder="Business email">
+    <input required placeholder="Phone number">
+    <textarea rows="3" placeholder="Shipping address"></textarea>
+    <button class="primary" type="submit">Request invoice</button>
+  </form>
+  <div class="success hidden" id="success">Order request EE-US-2026-00184 created. A sales manager will review availability and send the invoice by email.</div>
+</aside>
+
+<footer><div class="container">© 2026 Eight Engineering USA. Industrial automation and MRO parts marketplace concept.</div></footer>
+
+<script>
+const cart=[];
+const panel=document.getElementById('cartPanel');
+const overlay=document.getElementById('overlay');
+function openCart(){panel.classList.add('open');overlay.classList.add('show')}
+function closeCart(){panel.classList.remove('open');overlay.classList.remove('show')}
+document.getElementById('cartBtn').onclick=openCart;
+document.getElementById('closeCart').onclick=closeCart;
+overlay.onclick=closeCart;
+
+document.querySelectorAll('.add').forEach(btn=>{
+ btn.onclick=()=>{
+   const offer=btn.closest('.offer');
+   const qty=parseInt(offer.querySelector('.qty').value||1);
+   cart.push({name:offer.dataset.name,price:Number(offer.dataset.price),qty});
+   renderCart();openCart();
+ }
+});
+function renderCart(){
+ const box=document.getElementById('cartItems');
+ if(!cart.length){box.innerHTML='<p class="small">No items added yet.</p>';return}
+ box.innerHTML=cart.map((x,i)=>`<div class="cart-item"><strong>${x.name}</strong><span class="small">Qty: ${x.qty}</span><div style="margin-top:5px;font-weight:800">$${(x.price*x.qty).toLocaleString()}</div></div>`).join('');
+ const total=cart.reduce((s,x)=>s+x.price*x.qty,0);
+ document.getElementById('total').textContent='$'+total.toLocaleString();
+ document.getElementById('cartCount').textContent=cart.reduce((s,x)=>s+x.qty,0);
+}
+document.getElementById('searchBtn').onclick=()=>{
+ const q=document.getElementById('searchInput').value.trim().toUpperCase();
+ document.getElementById('crumb').textContent=q||'Search';
+ document.getElementById('queryLabel').textContent=q||'';
+ const found=['1756-L83E','1756L83E'].includes(q.replace(/\s/g,''));
+ document.getElementById('results').classList.toggle('hidden',!found);
+ document.getElementById('noResults').classList.toggle('hidden',found);
+}
+document.getElementById('checkoutForm').onsubmit=(e)=>{
+ e.preventDefault();
+ if(!cart.length){alert('Add at least one item to the order.');return}
+ document.getElementById('success').classList.remove('hidden');
+}
+</script>
+</body>
+</html>
